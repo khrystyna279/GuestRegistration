@@ -1,8 +1,0 @@
-@model ProfileViewModel
-@{ ViewData["Title"] = "Мій профіль"; }
-<h1>Мій профіль</h1><p class="description">Тут відображаються лише ваші дані та картки.</p><div class="profile-grid"><section><h2>Особисті дані</h2><dl>
-<dt>Логін</dt><dd>@Model.Login</dd><dt>Ім’я</dt><dd>@Model.FirstName</dd><dt>Прізвище</dt><dd>@Model.LastName</dd>
-<dt>Стать</dt><dd>@(Model.Gender == "Female" ? "Жіноча" : Model.Gender == "Male" ? "Чоловіча" : "Інша")</dd>
-<dt>E-mail</dt><dd>@Model.Email</dd><dt>Телефон</dt><dd>@Model.Phone</dd><dt>Адреса</dt><dd>@Model.Address</dd></dl></section>
-<section><h2>Картки</h2>@if (Model.Cards.Count == 0) { <p>Карток немає.</p> }
-@foreach (var card in Model.Cards) { <article class="bank-card"><strong>@card.Brand</strong><p>•••• @card.LastFourDigits</p><p>@card.Holder</p><span>Діє до @card.Month.ToString("D2")/@card.Year</span></article> }</section></div>

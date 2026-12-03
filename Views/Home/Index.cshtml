@@ -1,6 +1,0 @@
-@{ ViewData["Title"] = "Головна"; }
-<h1>Вітаємо у Guest Registration</h1><p class="description">Зареєструйтеся, увійдіть до облікового запису або відновіть пароль.</p>
-@if (User.Identity?.IsAuthenticated != true)
-{ <div class="actions"><a class="button" asp-controller="Account" asp-action="Register">Зареєструватися</a><a class="button secondary" asp-controller="Account" asp-action="Login">Увійти</a></div> }
-else if (User.IsInRole("Guest")) { <a class="button" asp-controller="Profile" asp-action="Index">Відкрити мій профіль</a> }
-else { <p>Для цього облікового запису доступ до профілю обмежений.</p> }

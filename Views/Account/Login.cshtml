@@ -1,6 +1,0 @@
-@model LoginViewModel
-@{ ViewData["Title"] = "Вхід"; }
-<h1>Вхід до облікового запису</h1><p class="description">Увійдіть, щоб переглянути свій профіль.</p>
-<form asp-action="Login" method="post" class="narrow"><div asp-validation-summary="ModelOnly" role="alert"></div>
-<div class="field"><label asp-for="Login"></label><input asp-for="Login" autocomplete="username" maxlength="30"/><span asp-validation-for="Login"></span></div><div class="field"><label asp-for="Password"></label><input asp-for="Password" type="password" autocomplete="current-password" maxlength="100"/><span asp-validation-for="Password"></span></div>
-<button type="submit">Увійти</button></form>
