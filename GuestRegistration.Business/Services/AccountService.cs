@@ -3,6 +3,8 @@ using GuestRegistration.Business.Models;
 using GuestRegistration.DAL.Interfaces;
 using GuestRegistration.DTO;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace GuestRegistration.Business.Services;
 
@@ -13,10 +15,11 @@ public sealed class AccountService : IAccountService
     private readonly IAccountValidator _validator;
     private readonly UserSession _session;
     private readonly TimeProvider _clock;
+    private readonly IRememberedSessionStore _remembered;
     public AuthenticatedUser? CurrentUser => _session.Current;
 
-    public AccountService(IDataSessionFactory data, ISecretHasher hasher, IAccountValidator validator, UserSession session, TimeProvider clock)
-    { _data = data; _hasher = hasher; _validator = validator; _session = session; _clock = clock; }
+    public AccountService(IDataSessionFactory data, ISecretHasher hasher, IAccountValidator validator, UserSession session, TimeProvider clock, IRememberedSessionStore remembered)
+    { _data = data; _hasher = hasher; _validator = validator; _session = session; _clock = clock; _remembered = remembered; }
 
     public AccountResult Register(RegistrationInput input)
     {
@@ -52,6 +55,7 @@ public sealed class AccountService : IAccountService
 
     public AccountResult Login(LoginInput input)
     {
+        _remembered.Clear();
         _session.Clear();
         var errors = _validator.Login(input);
         if (errors.Count != 0) return AccountResult.Invalid(errors);
@@ -65,7 +69,8 @@ public sealed class AccountService : IAccountService
         });
         data.Commit();
         if (!valid) return AccountResult.Failure("Неправильний логін або пароль.");
-        var authenticated = new AuthenticatedUser(user!.Id, user.Login, user.FirstName + " " + user.LastName, user.RoleCode == "Guest");
+        _remembered.Save(new RememberedSession(user!.Id, CredentialStamp(user)));
+        var authenticated = Authenticate(user);
         _session.Start(authenticated);
         return AccountResult.Success(authenticated);
     }
@@ -85,5 +90,33 @@ public sealed class AccountService : IAccountService
         return AccountResult.Success();
     }
 
-    public void Logout() => _session.Clear();
+    public AuthenticatedUser? RestoreSession()
+    {
+        _session.Clear();
+        var saved = _remembered.Load();
+        if (saved == null) return null;
+        using var data = _data.Open();
+        var user = data.Users.GetById(saved.UserId);
+        if (user == null || !string.Equals(saved.CredentialStamp, CredentialStamp(user), StringComparison.Ordinal))
+        {
+            _remembered.Clear();
+            return null;
+        }
+        // Use current database values; never trust a saved role or display name.
+        var authenticated = Authenticate(user);
+        _session.Start(authenticated);
+        return authenticated;
+    }
+
+    private static AuthenticatedUser Authenticate(UserDto user) =>
+        new(user.Id, user.Login, user.FirstName + " " + user.LastName, user.RoleCode == "Guest");
+
+    private static string CredentialStamp(UserDto user) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+        $"{user.Id}|{user.Login}|{user.CreatedAtUtc.Ticks}|{user.RowInsertTime.Ticks}|{user.PasswordHash}")));
+
+    public void Logout()
+    {
+        _remembered.Clear();
+        _session.Clear();
+    }
 }

@@ -10,7 +10,8 @@ public sealed class AccountServiceUnitTests
     private readonly MemorySessions _data = new();
     private readonly UserSession _session = new();
     private readonly FixedClock _clock = new();
-    private AccountService Account => new(_data, new TestSecretHasher(), new AccountValidator(_clock), _session, _clock);
+    private readonly MemoryRememberedSessions _remembered = new();
+    private AccountService Account => new(_data, new TestSecretHasher(), new AccountValidator(_clock), _session, _clock, _remembered);
     private ProfileService Profiles => new(_data, _session);
 
     [Fact]

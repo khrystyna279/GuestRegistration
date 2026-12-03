@@ -14,7 +14,7 @@ public sealed class AccountIntegrationTests
         using var database = new TestDatabase();
         var factory = new DataSessionFactory(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(database.Context.Database.GetConnectionString()).Options);
         var clock = new FixedClock(); var session = new UserSession();
-        var accounts = new AccountService(factory, new Pbkdf2SecretHasher(), new AccountValidator(clock), session, clock);
+        var accounts = new AccountService(factory, new Pbkdf2SecretHasher(), new AccountValidator(clock), session, clock, new MemoryRememberedSessions());
         var profiles = new ProfileService(factory, session);
         var result = accounts.Register(BusinessInputs.Registration());
         Assert.True(result.IsSuccess, string.Join("; ", result.Errors.Values));

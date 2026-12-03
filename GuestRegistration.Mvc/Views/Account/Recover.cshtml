@@ -1,0 +1,6 @@
+@model RecoveryViewModel
+@{ ViewData["Title"] = "Відновлення пароля"; }
+<h1>Відновлення пароля</h1><p class="description">Введіть логін, ключове слово та новий пароль.</p>
+<form asp-action="Recover" method="post" class="narrow"><div asp-validation-summary="ModelOnly" role="alert"></div>
+<div class="field"><label asp-for="Login"></label><input asp-for="Login" autocomplete="username"/><span asp-validation-for="Login"></span></div><div class="field"><label asp-for="RecoveryWord"></label><input asp-for="RecoveryWord" type="password" autocomplete="new-password"/><span asp-validation-for="RecoveryWord"></span></div><div class="field"><label asp-for="Password"></label><input asp-for="Password" type="password" autocomplete="new-password"/><span asp-validation-for="Password"></span></div><div class="field"><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" type="password" autocomplete="new-password"/><span asp-validation-for="ConfirmPassword"></span></div>
+<button type="submit">Змінити пароль</button></form>

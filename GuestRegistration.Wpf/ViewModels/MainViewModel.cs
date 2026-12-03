@@ -14,8 +14,9 @@ public sealed class MainViewModel : ObservableObject
     private readonly ProfileViewModel _profile;
     private readonly RestrictedViewModel _restricted;
     private ObservableObject _page;
+    private bool _restoring;
     public ObservableObject Page { get => _page; private set => Set(ref _page, value); }
-    public bool IsBusy => _login.IsBusy || _registration.IsBusy || _recovery.IsBusy || _profile.IsBusy;
+    public bool IsBusy => _restoring || _login.IsBusy || _registration.IsBusy || _recovery.IsBusy || _profile.IsBusy;
     public bool IsSignedIn => _accounts.CurrentUser != null;
     public string SessionCaption => _accounts.CurrentUser?.DisplayName ?? "Гостьовий доступ";
     public RelayCommand ShowLoginCommand { get; }
@@ -36,6 +37,21 @@ public sealed class MainViewModel : ObservableObject
         _registration.Registered += name => { _login.Prepare(name, "Реєстрація завершена. Увійдіть зі своїм паролем."); Page = _login; };
         _recovery.Recovered += name => { _login.Prepare(name, "Пароль змінено. Тепер можна увійти з новим паролем."); Page = _login; };
         foreach (var vm in new ObservableObject[] { _login, _registration, _recovery, _profile }) vm.PropertyChanged += ChildChanged;
+    }
+
+    public async Task InitializeAsync()
+    {
+        _restoring = true; Raise(nameof(IsBusy)); RefreshSession();
+        try
+        {
+            var user = await Task.Run(_accounts.RestoreSession);
+            if (user != null) SignedIn(user);
+        }
+        catch
+        {
+            _login.Prepare(notice: "Не вдалося відновити вхід. Перевірте SQL Server або увійдіть вручну.");
+        }
+        finally { _restoring = false; Raise(nameof(IsBusy)); RefreshSession(); }
     }
 
     private bool CanBrowse() => !IsSignedIn && !IsBusy;

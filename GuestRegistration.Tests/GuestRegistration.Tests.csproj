@@ -4,6 +4,8 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../GuestRegistration.Mvc/GuestRegistration.Mvc.csproj" />
     <ProjectReference Include="..\GuestRegistration.Business\GuestRegistration.Business.csproj" />
     <ProjectReference Include="..\GuestRegistration.DTO\GuestRegistration.DTO.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />

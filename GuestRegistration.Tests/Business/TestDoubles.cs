@@ -8,6 +8,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuestRegistration.Tests.Business;
 
+internal sealed class MemoryRememberedSessions : IRememberedSessionStore
+{
+    public RememberedSession? Saved { get; private set; }
+    public RememberedSession? Load() => Saved;
+    public void Save(RememberedSession session) => Saved = session;
+    public void Clear() => Saved = null;
+}
+
 internal sealed class FixedClock : TimeProvider
 {
     public override DateTimeOffset GetUtcNow() => new(2026, 10, 29, 12, 0, 0, TimeSpan.Zero);

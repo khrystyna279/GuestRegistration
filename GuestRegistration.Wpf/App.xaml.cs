@@ -6,6 +6,7 @@ using GuestRegistration.Business.Services;
 using GuestRegistration.DAL.Data;
 using GuestRegistration.DAL.Interfaces;
 using GuestRegistration.Wpf.ViewModels;
+using GuestRegistration.Wpf.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,7 +15,7 @@ namespace GuestRegistration.Wpf;
 public partial class App : Application
 {
     private ServiceProvider? _services;
-    protected override void OnStartup(StartupEventArgs args)
+    protected override async void OnStartup(StartupEventArgs args)
     {
         base.OnStartup(args);
         try
@@ -33,6 +34,7 @@ public partial class App : Application
             services.AddSingleton<ISecretHasher, Pbkdf2SecretHasher>();
             services.AddSingleton<IAccountValidator, AccountValidator>();
             services.AddSingleton<UserSession>();
+            services.AddSingleton<IRememberedSessionStore>(new WindowsSessionStore(connection));
             services.AddSingleton<IAccountService, AccountService>();
             services.AddSingleton<IProfileService, ProfileService>();
             services.AddSingleton<LoginViewModel>();
@@ -45,6 +47,7 @@ public partial class App : Application
             _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             MainWindow = _services.GetRequiredService<MainWindow>();
             MainWindow.Show();
+            await _services.GetRequiredService<MainViewModel>().InitializeAsync();
         }
         catch (Exception exception)
         {
