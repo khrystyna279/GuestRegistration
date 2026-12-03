@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
- <ItemGroup>
-  <ProjectReference Include="../GuestRegistration.Business/GuestRegistration.Business.csproj" />
-  <ProjectReference Include="../GuestRegistration.DTO/GuestRegistration.DTO.csproj" />
-  <PackageReference Include="AutoMapper" Version="17.0.0" />
- </ItemGroup>
-</Project>
